@@ -11,6 +11,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Default")));
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<TaskService>();
+builder.Services.AddScoped<WorkloadReportService>();
 
 builder.Services
     .AddControllers()
@@ -38,7 +39,17 @@ var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
-    await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await db.Database.MigrateAsync();
+
+    // "dotnet run -- seed": örnek veriyi ekler ve sunucuyu başlatmadan çıkar.
+    if (args.FirstOrDefault() == "seed")
+    {
+        const int sampleTaskCount = 10_000;
+        await SampleDataSeeder.SeedAsync(db, sampleTaskCount, DateTime.UtcNow);
+        Console.WriteLine($"{sampleTaskCount} örnek görev eklendi. Toplam görev: {await db.Tasks.CountAsync()}");
+        return;
+    }
 }
 
 app.UseExceptionHandler();
