@@ -1,0 +1,94 @@
+@host = http://localhost:5284
+@ayse = 1
+@mehmet = 2
+@zeynep = 3
+
+### Kullanıcılar
+GET {{host}}/api/users
+X-User-Id: {{ayse}}
+
+### Kullanıcı belirtilmedi (401)
+GET {{host}}/api/users
+
+### Görev oluştur (aşağıdaki istekler boş veritabanında bu görevin Id'sinin 1 olduğunu varsayar)
+POST {{host}}/api/tasks
+X-User-Id: {{ayse}}
+Content-Type: application/json
+
+{
+  "title": "Giriş sayfasındaki hatayı düzelt",
+  "assigneeId": 2,
+  "priority": "High",
+  "dueDate": "2030-01-31"
+}
+
+### Görevi görüntüle
+GET {{host}}/api/tasks/1
+X-User-Id: {{mehmet}}
+
+### Listele: duruma ve atanan kişiye göre, sayfalı
+GET {{host}}/api/tasks?status=ToDo&assigneeId=2&page=1&pageSize=20
+X-User-Id: {{mehmet}}
+
+### Güncelle
+PUT {{host}}/api/tasks/1
+X-User-Id: {{zeynep}}
+Content-Type: application/json
+
+{
+  "title": "Giriş sayfasındaki hatayı düzelt ve test yaz",
+  "assigneeId": 2,
+  "priority": "Medium",
+  "dueDate": "2030-02-15"
+}
+
+### Alt görev ekle
+POST {{host}}/api/tasks/1/subtasks
+X-User-Id: {{mehmet}}
+Content-Type: application/json
+
+{ "title": "Testleri yaz" }
+
+### Kural 1: ToDo'dan doğrudan Done yapılamaz (409)
+PUT {{host}}/api/tasks/1/status
+X-User-Id: {{mehmet}}
+Content-Type: application/json
+
+{ "status": "Done" }
+
+### Kural 4: Zeynep, Mehmet'in görevini ilerletemez (403)
+PUT {{host}}/api/tasks/1/status
+X-User-Id: {{zeynep}}
+Content-Type: application/json
+
+{ "status": "InProgress" }
+
+### Görevi başlat (kural 3: Mehmet'in zaten 3 aktif görevi varsa 409)
+PUT {{host}}/api/tasks/1/status
+X-User-Id: {{mehmet}}
+Content-Type: application/json
+
+{ "status": "InProgress" }
+
+### Kural 2: açık alt görev varken tamamlanamaz (409). Alt görev tamamlandıktan sonra tekrar gönderilirse 200
+PUT {{host}}/api/tasks/1/status
+X-User-Id: {{mehmet}}
+Content-Type: application/json
+
+{ "status": "Done" }
+
+### Alt görevi tamamla
+POST {{host}}/api/tasks/1/subtasks/1/complete
+X-User-Id: {{mehmet}}
+
+### Kural 5: durum geçmişi
+GET {{host}}/api/tasks/1/history
+X-User-Id: {{ayse}}
+
+### İş yükü raporu
+GET {{host}}/api/reports/workload
+X-User-Id: {{ayse}}
+
+### Görevi sil
+DELETE {{host}}/api/tasks/1
+X-User-Id: {{ayse}}
