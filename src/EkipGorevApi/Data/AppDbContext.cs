@@ -37,10 +37,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             task.HasMany(t => t.SubTasks).WithOne().HasForeignKey(s => s.TaskItemId);
             task.HasMany(t => t.StatusChanges).WithOne().HasForeignKey(c => c.TaskItemId);
 
-            // Raporun açık/geciken bölümü, durum filtresi ve aktif görev sınırı bu indeksi kullanır.
-            task.HasIndex(t => new { t.Status, t.AssigneeId, t.DueDate });
-            // Raporun "son 30 günde tamamlananlar" bölümü bu indeksi kullanır.
-            task.HasIndex(t => new { t.CompletedAt, t.AssigneeId, t.StartedAt });
+            // Rapordaki açık ve geciken görev sayıları ile aktif görev sınırı bu indeksi kullanır.
+            task.HasIndex(t => new { t.AssigneeId, t.Status, t.DueDate });
+            // Rapordaki ortalama tamamlama süresi bu indeksi kullanır.
+            task.HasIndex(t => new { t.AssigneeId, t.CompletedAt, t.StartedAt });
         });
 
         modelBuilder.Entity<SubTask>().ToTable("SubTasks").Property(s => s.Title).HasMaxLength(200);

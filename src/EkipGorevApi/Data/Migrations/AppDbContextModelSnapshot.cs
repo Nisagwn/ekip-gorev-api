@@ -113,11 +113,9 @@ namespace EkipGorevApi.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AssigneeId");
+                    b.HasIndex("AssigneeId", "CompletedAt", "StartedAt");
 
-                    b.HasIndex("CompletedAt", "AssigneeId", "StartedAt");
-
-                    b.HasIndex("Status", "AssigneeId", "DueDate");
+                    b.HasIndex("AssigneeId", "Status", "DueDate");
 
                     b.ToTable("Tasks");
                 });
