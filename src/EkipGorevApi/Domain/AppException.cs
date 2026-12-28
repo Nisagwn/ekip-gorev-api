@@ -3,6 +3,7 @@ namespace EkipGorevApi.Domain;
 public enum ErrorType
 {
     InvalidInput,
+    Unauthenticated,
     Forbidden,
     NotFound,
     RuleViolation
