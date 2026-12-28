@@ -6,7 +6,9 @@ using EkipGorevApi.Domain;
 using EkipGorevApi.Infrastructure;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace EkipGorevApi.Tests;
 
@@ -29,7 +31,13 @@ public abstract class ApiTest : IDisposable
     {
         _connectionString = $"Data Source={_databasePath}";
         Factory = new WebApplicationFactory<Program>().WithWebHostBuilder(host =>
-            host.UseSetting("ConnectionStrings:Default", _connectionString));
+            host
+                .UseSetting("ConnectionStrings:Default", _connectionString)
+                .ConfigureTestServices(ConfigureServices));
+    }
+
+    protected virtual void ConfigureServices(IServiceCollection services)
+    {
     }
 
     protected HttpClient ClientFor(int userId)

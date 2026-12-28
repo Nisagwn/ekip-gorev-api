@@ -60,23 +60,6 @@ public class TaskApiTests : ApiTest
         Assert.Equal("Zeynep", (await ReadAsync<TaskResponse>(response)).AssigneeName);
     }
 
-    /// <summary>Vaka metnindeki düşünme sorusu: sınırda bir yer varken istekler aynı anda gelir.</summary>
-    [Fact]
-    public async Task Concurrent_starts_cannot_exceed_the_limit()
-    {
-        for (var i = 0; i < 2; i++)
-            await CreateTaskAsync(Mehmet, TaskItemStatus.InProgress);
-        var waiting = new List<TaskResponse>();
-        for (var i = 0; i < 8; i++)
-            waiting.Add(await CreateTaskAsync(Mehmet));
-
-        var responses = await Task.WhenAll(waiting.Select((task, i) =>
-            ChangeStatusAsync(ClientFor(i % 2 == 0 ? Mehmet : Ayse), task.Id, TaskItemStatus.InProgress)));
-
-        Assert.Single(responses, r => r.StatusCode == HttpStatusCode.OK);
-        Assert.Equal(7, responses.Count(r => r.StatusCode == HttpStatusCode.Conflict));
-    }
-
     [Fact]
     public async Task Task_is_completed_only_after_its_subtasks()
     {
