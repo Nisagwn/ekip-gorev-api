@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using EkipGorevApi.Data;
 using EkipGorevApi.Infrastructure;
+using EkipGorevApi.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,6 +9,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Default")));
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<TaskService>();
 
 builder.Services
     .AddControllers()
@@ -48,3 +51,6 @@ app.UseWhen(
 app.MapControllers();
 
 app.Run();
+
+// Testlerdeki WebApplicationFactory'nin erişebilmesi için.
+public partial class Program;
